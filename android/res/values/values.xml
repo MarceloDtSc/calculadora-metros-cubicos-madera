@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cubicadora</string>
+    <color name="verde">#1f5b3c</color>
+    <color name="verde_oscuro">#173f2b</color>
+    <style name="App" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@color/verde_oscuro</item>
+        <item name="android:navigationBarColor">@color/verde_oscuro</item>
+        <item name="android:windowBackground">@color/verde</item>
+    </style>
+</resources>
