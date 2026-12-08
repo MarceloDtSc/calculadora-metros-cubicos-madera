@@ -32,3 +32,23 @@ En los dos modos:
 3. Si aparece un aviso de Play Protect, elegir "Instalar de todas formas" (sale porque la app no viene de Google Play).
 
 Requisitos: Android 5.0 o superior. Pesa unos 75 KB y no pide ningún permiso.
+
+## Código fuente
+
+El proyecto de la app está en `codigo-fuente.zip`. Al descomprimirlo queda la carpeta `android/`:
+
+- `android/assets/index.html`: la calculadora completa (HTML, CSS y JavaScript en un solo archivo). Ahí están las fórmulas y la interfaz.
+- `android/src/.../MainActivity.java`: abre la calculadora dentro de la app, sin conexión.
+- `android/res/`: ícono y colores de la app.
+- `android/AndroidManifest.xml`: nombre de la app y versión mínima de Android.
+- `android/build.sh`: script para compilar y firmar la APK.
+
+Para compilarla en Ubuntu se necesitan los paquetes `aapt apksigner zipalign dalvik-exchange libandroid-23-java`, y luego:
+
+```sh
+cd android
+keytool -genkeypair -keystore cubicadora.jks -alias cubicadora -keyalg RSA -validity 10000
+./build.sh
+```
+
+La llave de firma original no está en el repositorio. Si compilas con una llave propia, tu APK no se podrá instalar encima de la publicada aquí: hay que desinstalar la anterior primero.
