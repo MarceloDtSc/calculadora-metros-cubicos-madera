@@ -35,7 +35,7 @@ Requisitos: Android 5.0 o superior. Pesa unos 75 KB y no pide ningún permiso.
 
 ## Código fuente
 
-El proyecto de la app está en `codigo-fuente.zip`. Al descomprimirlo queda la carpeta `android/`:
+El proyecto completo de la app está en la carpeta [`android/`](android/), a la vista en esta misma página. También está todo junto en `codigo-fuente.zip` para descargarlo de una vez.
 
 - `android/assets/index.html`: la calculadora completa (HTML, CSS y JavaScript en un solo archivo). Ahí están las fórmulas y la interfaz.
 - `android/src/.../MainActivity.java`: abre la calculadora dentro de la app, sin conexión.
