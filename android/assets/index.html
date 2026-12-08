@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>Cubicadora de Palos</title>
+<style>
+/* Una columna para el teléfono: ingreso arriba, lista al medio, total pegado abajo. */
+:root {
+--bg: #eef1ec;
+--surface: #ffffff;
+--fg: #1c2620;
+--muted: #5d6b62;
+--line: #d3dad3;
+--accent: #1f5b3c;
+--accent-fg: #ffffff;
+--wood: #b5762a;
+--wood-soft: #f6ead8;
+--danger: #a93a2a;
+--total-bg: #173f2b;
+--total-fg: #f2f6f1;
+--total-muted: #a9c2b2;
+--display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+--body: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+:root:not([data-theme="light"]) {
+--bg: #121814; --surface: #1b231e; --fg: #e8eee9; --muted: #9aa99f; --line: #2f3b33;
+--accent: #58b583; --accent-fg: #0c1a12; --wood: #e0a557; --wood-soft: #33291a;
+--danger: #ef8a78; --total-bg: #0c241a; --total-fg: #eef4ef; --total-muted: #8fb09c;
+color-scheme: dark;
+}
+}
+:root[data-theme="dark"] {
+--bg: #121814; --surface: #1b231e; --fg: #e8eee9; --muted: #9aa99f; --line: #2f3b33;
+--accent: #58b583; --accent-fg: #0c1a12; --wood: #e0a557; --wood-soft: #33291a;
+--danger: #ef8a78; --total-bg: #0c241a; --total-fg: #eef4ef; --total-muted: #8fb09c;
+color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+background: var(--bg); color: var(--fg);
+font-family: var(--body); font-size: 16px; line-height: 1.45;
+}
+.wrap {
+max-width: 520px; margin: 0 auto;
+padding-block: 20px 0;
+padding-left: max(16px, env(safe-area-inset-left, 0px));
+padding-right: max(16px, env(safe-area-inset-right, 0px));
+display: flex; flex-direction: column; gap: 16px;
+}
+h1 { font-family: var(--display); font-size: 1.6rem; font-weight: 700; margin: 0; letter-spacing: -0.01em; }
+.sub { margin: 2px 0 0; color: var(--muted); font-size: 0.9rem; }
+h2 { font-family: var(--display); font-size: 1.05rem; font-weight: 600; margin: 0; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand div { min-width: 0; }
+.logo { width: 52px; height: 52px; flex: none; }
+.toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.toggle button { height: 44px; border: 0; border-radius: 9px; background: none; color: var(--muted); font-size: 0.95rem; font-weight: 600; }
+.toggle button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+label { font-size: 0.85rem; font-weight: 500; color: var(--muted); }
+.input { position: relative; }
+.input input {
+width: 100%; height: 54px; padding: 0 46px 0 14px;
+font: 600 1.3rem var(--display); font-variant-numeric: tabular-nums;
+color: var(--fg); background: var(--bg);
+border: 1.5px solid var(--line); border-radius: 10px;
+}
+.input input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+.input .unit { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 0.9rem; pointer-events: none; }
+.input.money input { padding: 0 60px 0 30px; }
+.input.money .pre { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-weight: 600; pointer-events: none; }
+.preview {
+display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+background: var(--wood-soft); border-radius: 10px; padding: 10px 14px;
+}
+.preview span { font-size: 0.9rem; color: var(--muted); }
+.preview strong { font: 700 1.25rem var(--display); font-variant-numeric: tabular-nums; color: var(--wood); }
+.error { color: var(--danger); font-size: 0.9rem; margin: 0; }
+button { font-family: var(--body); cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--wood); outline-offset: 2px; }
+.add {
+height: 54px; border: 0; border-radius: 10px;
+background: var(--accent); color: var(--accent-fg);
+font-size: 1.05rem; font-weight: 600;
+}
+.add:active { transform: translateY(1px); }
+.list-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.clear { background: none; border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; color: var(--muted); font-size: 0.85rem; }
+.clear.armed { border-color: var(--danger); color: var(--danger); font-weight: 600; }
+ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+li {
+display: grid; grid-template-columns: 30px 1fr auto 40px; align-items: center; gap: 10px;
+padding: 10px 0; border-top: 1px solid var(--line);
+}
+li:first-child { border-top: 0; padding-top: 0; }
+li:last-child { padding-bottom: 0; }
+.n { font: 600 0.85rem var(--display); color: var(--muted); font-variant-numeric: tabular-nums; }
+.dims { min-width: 0; font-weight: 500; font-variant-numeric: tabular-nums; }
+.tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 99px; background: var(--wood-soft); color: var(--wood); font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; vertical-align: 2px; }
+.vol { text-align: right; font-variant-numeric: tabular-nums; }
+.vol b { display: block; font: 600 1.05rem var(--display); }
+.vol small { color: var(--muted); font-size: 0.8rem; }
+.del { width: 40px; height: 40px; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 1.3rem; line-height: 1; }
+.del:hover { color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+.empty { color: var(--muted); margin: 0; font-size: 0.95rem; }
+.total {
+position: sticky; bottom: 0; z-index: 5;
+margin-top: 4px;
+background: var(--total-bg); color: var(--total-fg);
+border-radius: 16px 16px 0 0;
+padding: 14px 18px calc(14px + env(safe-area-inset-bottom, 0px));
+display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+}
+.total div { min-width: 0; }
+.total span { display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--total-muted); }
+.total b { display: block; font: 700 1.45rem var(--display); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.total .right { text-align: right; }
+.formula { color: var(--muted); font-size: 0.8rem; margin: 0; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="brand">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="logo" role="img" aria-label="Logo: corte de un tronco"><rect width="64" height="64" rx="14" fill="#1f5b3c"/><circle cx="32" cy="32" r="23" fill="#7a4d22"/><circle cx="32" cy="32" r="19.5" fill="#ecca94"/><g fill="none" stroke="#b5762a" stroke-width="1.7"><circle cx="32" cy="32" r="14.5"/><circle cx="32" cy="32" r="9.5"/><circle cx="32" cy="32" r="4.8"/></g><circle cx="32" cy="32" r="1.6" fill="#b5762a"/><path d="M32 32 L46 22" stroke="#b5762a" stroke-width="1.4" stroke-linecap="round"/></svg>
+<div>
+<h1>Cubicadora de Palos</h1>
+<p class="sub">Metros cúbicos y costo de una compra de madera en bruto.</p>
+</div>
+</header>
+<div class="toggle" role="group" aria-label="Unidad de medida">
+<button type="button" id="uM3" aria-pressed="true">Metros cúbicos</button>
+<button type="button" id="uMR" aria-pressed="false">Metros ruma</button>
+</div>
+<form class="card" id="form" novalidate>
+<div class="fields">
+<div class="field">
+<label for="diametro" id="l1">Diámetro menor</label>
+<div class="input"><input id="diametro" inputmode="decimal" autocomplete="off" placeholder="20"><span class="unit" id="u1">cm</span></div>
+</div>
+<div class="field">
+<label for="largo" id="l2">Largo</label>
+<div class="input"><input id="largo" inputmode="decimal" autocomplete="off" placeholder="3,20" value="3,20"><span class="unit">m</span></div>
+</div>
+</div>
+<div class="preview"><span id="pl">Este palo cubica</span><strong id="preview">— m³</strong></div>
+<p class="error" id="error" hidden></p>
+<button class="add" id="add" type="submit">+ Agregar palo</button>
+</form>
+<section class="card">
+<div class="field">
+<label for="precio" id="precioLabel">Precio por metro cúbico</label>
+<div class="input money"><span class="pre">$</span><input id="precio" inputmode="numeric" autocomplete="off" placeholder="0"><span class="unit" id="precioUnit">/ m³</span></div>
+</div>
+</section>
+<section class="card">
+<div class="list-head">
+<h2 id="count">Palos</h2>
+<button class="clear" id="clear" type="button">Vaciar lista</button>
+</div>
+<ul id="list"></ul>
+<p class="empty" id="empty" hidden></p>
+</section>
+<p class="formula" id="formula">Fórmula: diámetro menor² × largo ÷ 10.000</p>
+<div class="total">
+<div><span>Total madera</span><b id="totalVol">0,000 m³</b></div>
+<div class="right"><span>Total a pagar</span><b id="totalCost">—</b></div>
+</div>
+</div>
+<script>
+(function () {
+var KEY = 'cubicadora-v1';
+var $ = function (id) { return document.getElementById(id); };
+var state = {
+palos: [{ d: 20, l: 3.2, ej: true }, { d: 100, l: 3.2, ej: true }],
+rumas: [{ a: 1.5, w: 4, ej: true }],
+precio: 0, precioMR: 0, unidad: 'm3'
+};
+try {
+var saved = JSON.parse(localStorage.getItem(KEY));
+if (saved && Array.isArray(saved.palos)) Object.assign(state, saved);
+if (!Array.isArray(state.rumas)) state.rumas = [];
+} catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+var LARGO_RUMA = 2.44;
+function mr() { return state.unidad === 'mr'; }
+function items() { return mr() ? state.rumas : state.palos; }
+function vol(it) { return mr() ? it.a * it.w : it.d * it.d * it.l / 10000; }
+function precioAct() { return mr() ? (state.precioMR || 0) : state.precio; }
+function num(s) { var v = parseFloat(String(s).trim().replace(',', '.')); return isFinite(v) ? v : NaN; }
+function dec(v, n) { return v.toLocaleString('es-CL', { minimumFractionDigits: n, maximumFractionDigits: n }); }
+function fVol(v) { return mr() ? dec(v, 2) + ' MR' : dec(v, 3) + ' m³'; }
+function fNum(v) { return v.toLocaleString('es-CL', { maximumFractionDigits: 2 }); }
+function fPeso(v) { return '$' + Math.round(v).toLocaleString('es-CL'); }
+function desc(it) { return mr() ? dec(it.a, 2) + ' m alto × ' + dec(it.w, 2) + ' m ancho' : fNum(it.d) + ' cm × ' + dec(it.l, 2) + ' m'; }
+function render() {
+var list = $('list'); list.textContent = '';
+var total = 0, arr = items(), cosa = mr() ? 'ruma' : 'palo';
+arr.forEach(function (it, i) {
+var v = vol(it); total += v;
+var li = document.createElement('li');
+var n = document.createElement('span'); n.className = 'n'; n.textContent = (i + 1) + '.';
+var dims = document.createElement('span'); dims.className = 'dims'; dims.textContent = desc(it);
+if (it.ej) { var t = document.createElement('span'); t.className = 'tag'; t.textContent = 'Ejemplo'; dims.appendChild(t); }
+var vs = document.createElement('span'); vs.className = 'vol';
+var b = document.createElement('b'); b.textContent = fVol(v); vs.appendChild(b);
+if (precioAct() > 0) { var s = document.createElement('small'); s.textContent = fPeso(v * precioAct()); vs.appendChild(s); }
+var del = document.createElement('button'); del.className = 'del'; del.type = 'button';
+del.textContent = '×'; del.setAttribute('aria-label', 'Borrar ' + cosa + ' ' + (i + 1));
+del.addEventListener('click', function () { arr.splice(i, 1); save(); render(); });
+li.append(n, dims, vs, del); list.appendChild(li);
+});
+var c = arr.length;
+$('count').textContent = c + ' ' + cosa + (c === 1 ? '' : 's');
+$('empty').hidden = c > 0;
+$('empty').textContent = mr()
+? 'Todavía no hay rumas. Ingresa la altura y el ancho, y toca “Agregar ruma”.'
+: 'Todavía no hay palos. Ingresa el diámetro menor y el largo, y toca “Agregar palo”.';
+$('clear').hidden = c === 0;
+$('totalVol').textContent = fVol(total);
+$('totalCost').textContent = precioAct() > 0 ? fPeso(total * precioAct()) : '—';
+$('formula').textContent = mr()
+? 'Fórmula: altura × ancho, con palos de 2,44 m de largo. El total equivale a ' + dec(total * LARGO_RUMA, 2) + ' metros estéreos, unos ' + dec(total * 1.5, 2) + ' a ' + dec(total * 1.6, 2) + ' m³ de madera.'
+: 'Fórmula: diámetro menor² × largo ÷ 10.000';
+}
+function setup() {
+var m = mr();
+$('uM3').setAttribute('aria-pressed', String(!m));
+$('uMR').setAttribute('aria-pressed', String(m));
+$('l1').textContent = m ? 'Altura de la ruma' : 'Diámetro menor';
+$('u1').textContent = m ? 'm' : 'cm';
+$('diametro').placeholder = m ? '1,00' : '20';
+$('l2').textContent = m ? 'Ancho de la ruma' : 'Largo';
+$('largo').placeholder = m ? '1,00' : '3,20';
+$('diametro').value = ''; $('largo').value = m ? '' : '3,20';
+$('pl').textContent = m ? 'Esta ruma tiene' : 'Este palo cubica';
+$('add').textContent = m ? '+ Agregar ruma' : '+ Agregar palo';
+$('precioLabel').textContent = m ? 'Precio por metro ruma' : 'Precio por metro cúbico';
+$('precioUnit').textContent = m ? '/ MR' : '/ m³';
+showPrecio(); preview(); render();
+}
+function leer() {
+var x = num($('diametro').value), y = num($('largo').value);
+return { x: x, y: y, ok: x > 0 && y > 0, it: mr() ? { a: x, w: y } : { d: x, l: y } };
+}
+function preview() {
+var r = leer();
+$('preview').textContent = r.ok ? fVol(vol(r.it)) : (mr() ? '— MR' : '— m³');
+$('error').hidden = true;
+}
+$('diametro').addEventListener('input', preview);
+$('largo').addEventListener('input', preview);
+$('form').addEventListener('submit', function (e) {
+e.preventDefault();
+var r = leer();
+if (!r.ok) {
+var primero = !(r.x > 0);
+$('error').textContent = mr()
+? (primero ? 'Ingresa la altura de la ruma en metros.' : 'Ingresa el ancho de la ruma en metros.')
+: (primero ? 'Ingresa el diámetro menor en centímetros.' : 'Ingresa el largo en metros.');
+$('error').hidden = false;
+(primero ? $('diametro') : $('largo')).focus();
+return;
+}
+var key = mr() ? 'rumas' : 'palos';
+state[key] = state[key].filter(function (p) { return !p.ej; });
+state[key].push(r.it);
+save(); render();
+$('diametro').value = ''; if (mr()) $('largo').value = '';
+preview(); $('diametro').focus();
+});
+var precio = $('precio');
+function showPrecio() { precio.value = precioAct() > 0 ? Math.round(precioAct()).toLocaleString('es-CL') : ''; }
+precio.addEventListener('input', function () {
+state[mr() ? 'precioMR' : 'precio'] = parseInt(precio.value.replace(/\D/g, ''), 10) || 0;
+showPrecio(); save(); render();
+});
+$('uM3').addEventListener('click', function () { state.unidad = 'm3'; save(); disarm(); setup(); });
+$('uMR').addEventListener('click', function () { state.unidad = 'mr'; save(); disarm(); setup(); });
+var clear = $('clear'), timer;
+clear.addEventListener('click', function () {
+if (clear.classList.contains('armed')) {
+state[mr() ? 'rumas' : 'palos'] = []; save(); render(); disarm();
+} else {
+clear.classList.add('armed'); clear.textContent = 'Toca de nuevo para borrar todo';
+timer = setTimeout(disarm, 3500);
+}
+});
+function disarm() { clearTimeout(timer); clear.classList.remove('armed'); clear.textContent = 'Vaciar lista'; }
+setup();
+})();
+</script>
+</body>
+</html>
